@@ -1,6 +1,6 @@
 # Test report - 2026-12-22 (Windows 11, Python 3.11)
 
-## Automated: `python -m pytest` - 45 passed
+## Automated: `python -m pytest` - 46 passed
 SSRF blocking and connect-time check, redirect allowlist, compression bomb, static path safety, login lockout, secrets encryption, extraction over a local site (404, robots.txt, invalid URL, missing field), company profile and duplicates, crawl and tables, page monitoring, quote verification (including an invented quote from a stubbed AI), failure and retry, document parsing (PDF, DOCX, XLSX, PPTX, CSV, corrupt, unsupported, too large), comparison, seven export formats, scheduling, AI provider failure, browser rendering.
 
 Search and AI responses are stubbed in tests; the live checks below use real services.

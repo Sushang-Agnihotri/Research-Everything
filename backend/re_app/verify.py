@@ -54,6 +54,11 @@ def sentences(text: str):
             yield s
 
 
+# sales talk and page furniture say little about the topic
+PROMO = re.compile(r"(?i)^(we\b|we['’]|our\b|click\b|subscribe\b|sign up\b|read more\b|in this (article|guide|post)\b)|cookie|all rights reserved")
+MARKERS = re.compile(r"\s*\[\d{1,3}(?:\s*[,–-]\s*\d{1,3})*\]")  # the source page's own footnote numbers
+
+
 def extractive_findings(query: str, pages: list[dict], limit=15) -> list[dict]:
     """No-AI mode: the most relevant real sentences, grouped when different sites say nearly the same."""
     from rapidfuzz import fuzz
@@ -65,7 +70,7 @@ def extractive_findings(query: str, pages: list[dict], limit=15) -> list[dict]:
         for s in sentences(p["text"]):
             low = s.lower()
             score = sum(w in low for w in words) / max(1, len(words))
-            if score > 0 and s[0].isupper() and s[-1] in ".!":
+            if score > 0 and s[0].isupper() and s[-1] in ".!" and not PROMO.search(s):
                 best.append((score + (0.1 if any(c.isdigit() for c in s) else 0), s))
         scored += [(sc, s, p["url"]) for sc, s in sorted(best, reverse=True)[:4]]
     groups: list[dict] = []
@@ -84,7 +89,7 @@ def extractive_findings(query: str, pages: list[dict], limit=15) -> list[dict]:
         u = g["sources"][0]
         if used.get(u, 0) < 3:
             used[u] = used.get(u, 0) + 1
-            out.append({**g, "confidence": confidence(g["sources"])})
+            out.append({**g, "text": MARKERS.sub("", g["text"]), "confidence": confidence(g["sources"])})  # evidence stays verbatim
         if len(out) >= limit:
             break
     return out

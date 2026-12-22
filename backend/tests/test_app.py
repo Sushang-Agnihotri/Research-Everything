@@ -524,3 +524,10 @@ def test_stop_only_signals_this_app(client, monkeypatch, tmp_path):
     monkeypatch.setattr(launcher, "command_line", lambda pid: "python -m uvicorn re_app.main:app")
     launcher.stop(1)
     assert killed == [os.getpid()]
+
+
+def test_findings_skip_sales_talk_and_keep_exact_evidence():
+    text = ("We are the best heat pumps company and our heat pumps are loved by every single customer we have.\n"
+            "Heat pumps keep working in cold weather although their efficiency falls as temperature drops [4].")
+    found = verify.extractive_findings("heat pumps cold weather", [{"url": "https://a.test/x", "text": text}])
+    assert len(found) == 1 and "[4]" not in found[0]["text"] and "[4]" in found[0]["evidence"][0]["quote"]
