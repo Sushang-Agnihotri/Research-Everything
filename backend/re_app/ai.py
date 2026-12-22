@@ -47,8 +47,9 @@ def _request(provider, model=None, system="", prompt=""):
     """Return (method, url, headers, body). model=None means 'list models'."""
     key = security.get_secret(provider)
     if provider == "openai" and key:
-        # environment keys (nothing recorded) belong to api.openai.com only
-        if origin(_base(provider)) != db.settings().get("openai_key_origin", "https://api.openai.com"):
+        # a saved key belongs to the server it was saved for; an environment key to api.openai.com only
+        bound = db.settings().get("openai_key_origin") if security.is_stored(provider) else None
+        if origin(_base(provider)) != (bound or "https://api.openai.com"):
             key = ""
     if PROVIDERS[provider]["key"] and not key and not (provider == "openai" and "api.openai.com" not in _base(provider)):
         raise AIError(f"No API key saved for {provider}")
@@ -163,4 +164,4 @@ async def complete_json(instruction: str, prompt: str, task: str = "extract"):
 
 
 def wrap(n: int, text: str) -> str:
-    return f"<source id=\"{n}\">\n{text.replace('</source', '< /source')}\n</source>"
+    return f"<source id=\"{n}\">\n{text.replace('<', '‹')}\n</source>"

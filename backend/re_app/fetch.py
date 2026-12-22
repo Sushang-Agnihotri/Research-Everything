@@ -172,7 +172,18 @@ def _origin(url):
     return u.scheme, u.raw_host.lower(), u.port  # punycode host; default ports become None
 
 
+RENDER_SECONDS = 90
+
+
 async def _render(url):
+    try:
+        async with asyncio.timeout(RENDER_SECONDS):
+            return await _render_page(url)
+    except TimeoutError as e:
+        raise FetchError("Rendering the page took too long") from e
+
+
+async def _render_page(url):
     """Run the page's scripts in a browser that has no network of its own.
 
     Every request is answered by our guarded client; anything that slips past interception
@@ -259,7 +270,7 @@ async def _render(url):
                 raise FetchError("The page kept navigating; its source could not be confirmed")
             return documents[-1], content
         finally:
-            await browser.close()
+            await asyncio.wait_for(browser.close(), 10)  # leaving async_playwright kills it regardless
 
 
 PARSE_SECONDS = 30

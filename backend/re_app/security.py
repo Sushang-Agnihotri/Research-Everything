@@ -127,6 +127,10 @@ def set_secret(name: str, value: str):
     db.insert("secrets", key=name, value=enc)
 
 
+def is_stored(name: str) -> bool:
+    return bool(db.one("SELECT 1 FROM secrets WHERE key=?", name))
+
+
 def get_secret(name: str) -> str:
     row = db.one("SELECT value FROM secrets WHERE key=?", name)
     if not row:

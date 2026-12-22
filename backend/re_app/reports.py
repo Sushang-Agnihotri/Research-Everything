@@ -66,16 +66,21 @@ def blocks(title, r):
                 "Check the limitations and original sources before acting on this report.")
 
 
+def _md(v: str) -> str:
+    """Scraped text must stay text: no raw HTML, links, code or table breaks."""
+    v = v.replace("&", "&amp;").replace("<", "&lt;").replace("\n", " ")
+    return re.sub(r"([\[\]`|])", r"\\\1", v)
+
+
 def to_md(title, r):
     out = []
     for b in blocks(title, r):
         if b[0] == "table":
-            esc = lambda v: v.replace("|", "\\|").replace("\n", " ")
-            out += ["| " + " | ".join(map(esc, b[1])) + " |", "|" + "---|" * len(b[1])]
-            out += ["| " + " | ".join(map(esc, row)) + " |" for row in b[2]] + [""]
+            out += ["| " + " | ".join(map(_md, b[1])) + " |", "|" + "---|" * len(b[1])]
+            out += ["| " + " | ".join(map(_md, row)) + " |" for row in b[2]] + [""]
         else:
             prefix = {"h1": "# ", "h2": "## ", "li": "- ", "p": ""}[b[0]]
-            out.append(prefix + b[1].replace("<", "&lt;") + ("" if b[0] == "li" else "\n"))
+            out.append(prefix + _md(b[1]) + ("" if b[0] == "li" else "\n"))
     return "\n".join(out).encode()
 
 

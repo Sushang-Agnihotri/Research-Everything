@@ -311,7 +311,10 @@ def put_settings(body: SettingsIn):
             raise HTTPException(400, f"Unknown secret {name}")
         security.set_secret(name, value.strip())
         if name == "openai":
-            db.set_setting("openai_key_origin", ai.origin(db.settings()["openai_url"]))
+            if value.strip():
+                db.set_setting("openai_key_origin", ai.origin(db.settings()["openai_url"]))
+            else:
+                db.run("DELETE FROM settings WHERE key='openai_key_origin'")
         db.audit("secret.set" if value else "secret.delete", name)
     return get_settings()
 

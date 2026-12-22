@@ -162,9 +162,10 @@ def company_name(name, title, base):
 
 async def company_profile(home, ctx, extra_fields=()):
     base = f"{urlsplit(home['url']).scheme}://{urlsplit(home['url']).netloc}"
-    subpages = [u for u in home["links"] if u.startswith(base) and re.search(r"(?i)contact|about|product|reach", urlsplit(u).path)]
+    host = lambda u: (urlsplit(u).netloc.lower().removeprefix("www."))
+    subpages = [u for u in home["links"] if host(u) == host(base) and re.search(r"(?i)contact|about|product|reach", urlsplit(u).path)]
     others, _ = await fetch.fetch_many(subpages[:3])
-    pages = [home] + others
+    pages = [home] + [p for p in others if host(p["url"]) == host(base)]
     merged = {**home, "full_text": "\n".join(p["full_text"] for p in pages), "contacts": [c for p in pages for c in p["contacts"]],
               "jsonld": [j for p in pages for j in p["jsonld"]], "url": base}
     fields = ["name", "website", "description", "email", "phone", "address", "gstin", "cin", *extra_fields]

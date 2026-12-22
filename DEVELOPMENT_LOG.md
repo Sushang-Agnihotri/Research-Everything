@@ -10,3 +10,4 @@
 - Fourth review: 3 findings fixed (login limit could fail open when its table filled, IPv4-mapped grouping, rendered-page read race). 30 tests.
 - Fifth review: 2 findings fixed (origin now read from the browser, fixed hash buckets for login limits with a separate counter for this computer). 30 tests.
 - Sixth review: 5 findings fixed (strict Host parsing, IPv6 transition addresses, saved key bound to its server, browser sandbox, parser process limits). 40 tests.
+- Seventh review: 6 fixes (saved-key binding, Markdown export escaping, slow pattern, render deadline, source delimiters, contact-page hosts). 43 tests.

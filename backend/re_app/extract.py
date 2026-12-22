@@ -78,7 +78,7 @@ def heuristic_field(name: str, page: dict, found: dict) -> str:
         return re.split(r"\s[|\-–—:]\s", page.get("title", ""))[0]
     if "description" in key or "summary" in key:
         return page.get("description", "")
-    m = re.search(rf"(?im)^\s*{re.escape(key)}\s*[:\-–]\s*(.{{2,200}})$", page.get("full_text", ""))
+    m = re.search(rf"(?im)^[ \t]*{re.escape(key)}[ \t]*[:\-–][ \t]*(\S.{{1,199}})$", page.get("full_text", ""))
     return m.group(1).strip() if m else ""
 
 
