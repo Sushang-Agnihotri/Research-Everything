@@ -44,7 +44,7 @@ def start(port, open_browser):
     else:
         if port_busy(port):
             sys.exit(f"Port {port} is used by another program. Set RE_PORT=8791 (or another number) in the .env file.")
-        data = Path(os.getenv("RE_DATA_DIR") or ROOT / "data")
+        data = data_dir()
         data.mkdir(parents=True, exist_ok=True)
         log = open(data / "server.log", "a", encoding="utf-8")
         flags = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
@@ -64,12 +64,32 @@ def start(port, open_browser):
         webbrowser.open(url)
 
 
+def data_dir():
+    return Path(os.getenv("RE_DATA_DIR") or ROOT / "data")
+
+
+def command_line(pid):
+    try:
+        if os.name == "nt":
+            query = f"(Get-CimInstance Win32_Process -Filter 'ProcessId={pid}').CommandLine"
+            return subprocess.run(["powershell", "-NoProfile", "-Command", query], capture_output=True, text=True, timeout=30).stdout
+        return subprocess.run(["ps", "-p", str(pid), "-o", "args="], capture_output=True, text=True, timeout=30).stdout
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
 def stop(port):
-    info = health(port)
-    if not info:
+    if not health(port):
         print("Research Everything is not running.")
         return
-    os.kill(info["pid"], signal.SIGTERM)  # only the process that identified itself as this app
+    # the id comes from our own data folder, never from the network, and must belong to this app
+    try:
+        pid = int((data_dir() / "server.pid").read_text())
+    except (OSError, ValueError):
+        pid = 0
+    if pid <= 1 or "re_app.main:app" not in command_line(pid):
+        sys.exit("Could not identify the server process. Close it from Task Manager or your process list.")
+    os.kill(pid, signal.SIGTERM)
     print("Stopped.")
 
 

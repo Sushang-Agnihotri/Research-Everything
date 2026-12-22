@@ -2,6 +2,8 @@
 
 **Search anything. Research everything. Know more.**
 
+[![CI](../../actions/workflows/ci.yml/badge.svg)](../../actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-0f6b5f)
+
 A free, self-hosted research workspace. Type what you want to find out; it searches the web, reads the pages, pulls out the facts **with the quote and link they came from**, says what it could not find, and exports the result to Excel, PDF, Word and more. It works with no API key; add a local or cloud AI model for written answers.
 
 ```

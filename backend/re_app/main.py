@@ -21,6 +21,7 @@ from . import ai, config, db, documents, jobs, reports, scheduler, search, secur
 @asynccontextmanager
 async def lifespan(app):
     db.init()
+    (config.DATA / "server.pid").write_text(str(os.getpid()))  # what stop.bat / stop.sh signal
     jobs.mark_interrupted()
     task = asyncio.create_task(scheduler.loop())
     yield
@@ -127,7 +128,7 @@ async def login(body: Login, request: Request, response: Response):
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "app": "research-everything", "version": config.VERSION, "pid": os.getpid()}
+    return {"ok": True, "app": "research-everything", "version": config.VERSION}
 
 
 def _need(table, id_):

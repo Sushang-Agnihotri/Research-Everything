@@ -505,3 +505,22 @@ def test_markdown_escape_cannot_be_undone():
     for i, c in enumerate(out):
         if c in "[]":
             assert (i - len(out[:i].rstrip("\\"))) % 2 == 1, out
+
+
+def test_stop_only_signals_this_app(client, monkeypatch, tmp_path):
+    import sys
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
+    import launcher
+
+    assert "pid" not in client.get("/api/health").json()
+    killed = []
+    monkeypatch.setenv("RE_DATA_DIR", str(tmp_path))
+    monkeypatch.setattr(launcher, "health", lambda port: {"app": "research-everything", "pid": 4})
+    monkeypatch.setattr(launcher.os, "kill", lambda pid, sig: killed.append(pid))
+    (tmp_path / "server.pid").write_text(str(os.getpid()))  # a process that is not the server
+    with pytest.raises(SystemExit):
+        launcher.stop(1)
+    monkeypatch.setattr(launcher, "command_line", lambda pid: "python -m uvicorn re_app.main:app")
+    launcher.stop(1)
+    assert killed == [os.getpid()]

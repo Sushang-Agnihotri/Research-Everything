@@ -1,6 +1,6 @@
 # Test report - 2026-12-22 (Windows 11, Python 3.11)
 
-## Automated: `python -m pytest` - 44 passed
+## Automated: `python -m pytest` - 45 passed
 SSRF blocking and connect-time check, redirect allowlist, compression bomb, static path safety, login lockout, secrets encryption, extraction over a local site (404, robots.txt, invalid URL, missing field), company profile and duplicates, crawl and tables, page monitoring, quote verification (including an invented quote from a stubbed AI), failure and retry, document parsing (PDF, DOCX, XLSX, PPTX, CSV, corrupt, unsupported, too large), comparison, seven export formats, scheduling, AI provider failure, browser rendering.
 
 Search and AI responses are stubbed in tests; the live checks below use real services.
@@ -19,9 +19,11 @@ Search and AI responses are stubbed in tests; the live checks below use real ser
 - All 13 screens load, no console errors, no sideways scroll at 375 px; dark theme checked.
 - Fresh clone: `install.bat`, `start.bat`, `stop.bat` worked (this machine already had Python and Node).
 
+## Continuous integration (GitHub-hosted clean machines)
+Tests on Windows and Ubuntu; `install.bat`/`install.sh`, start, page check and stop on Windows, Ubuntu and macOS; Docker Compose build and health check. All passed on 2026-12-22.
+
 ## Not tested
-- Docker build (Docker Desktop was not running)
-- A truly clean Windows machine; `update.bat` and `uninstall.bat`
+- `update.bat` and `uninstall.bat`
 - Real AI providers (no key or Ollama here); only the request/failure paths and stubbed answers
 - OCR (Tesseract not installed); SearXNG and Brave (no server or key)
 - Performance and load with hundreds of URLs or documents
