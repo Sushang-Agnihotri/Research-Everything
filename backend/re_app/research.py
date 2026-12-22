@@ -239,7 +239,8 @@ async def extract_job(params, ctx):
     for i, page in enumerate(pages):
         ctx.stage("Extracting fields", 55 + 40 * i // max(1, len(pages)))
         row = await extract.extract_fields(page, fields, ctx.log)
-        row.update(url=page["url"], _source=page["url"], _missing=[f for f in fields if not row[f]])
+        row.update(url=page["url"], _source=page["url"], _missing=[f for f in fields if not row[f]],
+                   _invalid=[f for f in fields if extract.invalid(f, row[f])])
         rows.append(row)
     seen = {}
     for r in rows:

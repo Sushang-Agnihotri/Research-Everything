@@ -31,6 +31,25 @@ def _finish(job_id, status, **fields):
     db.run(f"UPDATE jobs SET status=?, updated=?{sets} WHERE id=?", status, db.now(), *fields.values(), job_id)
 
 
+def _key(row):
+    return str(row.get("website") or row.get("url") or row.get("title") or "").rstrip("/").lower()
+
+
+def mark_new(schedule_id, job_id, out) -> int | None:
+    """Flag rows that no earlier run of this schedule returned. None on the first run."""
+    earlier = db.q("SELECT result FROM jobs WHERE schedule_id=? AND id<>? AND status='done'", schedule_id, job_id)
+    if not earlier:
+        return None
+    seen = {_key(row) for e in earlier for t in json.loads(e["result"])["tables"] for row in t["rows"]}
+    count = 0
+    for t in out["tables"]:
+        for row in t["rows"]:
+            if _key(row) and _key(row) not in seen:
+                row["_new"] = True
+                count += 1
+    return count
+
+
 def notify(title, body, job_id=""):
     db.insert("notifications", ts=db.now(), title=title[:200], body=body[:500], job_id=job_id)
 
@@ -47,8 +66,14 @@ async def _run(job_id):
             _finish(job_id, "running", error=None)
             ctx = Context(job_id, job["title"])
             out = await research.HANDLERS[job["kind"]](json.loads(job["params"]), ctx)
+            fresh = None
+            if job["schedule_id"] and job["kind"] not in ("monitor", "crawl", "documents"):
+                fresh = mark_new(job["schedule_id"], job_id, out)
+                if fresh is not None:
+                    out["summary"] = f"{fresh} new since earlier runs. {out['summary']}"
             _finish(job_id, "done", progress=100, stage="Finished", result=json.dumps(out))
-            if job["schedule_id"] and (job["kind"] != "monitor" or out.get("changed")):
+            quiet = fresh == 0 or job["kind"] == "monitor" and not out.get("changed")
+            if job["schedule_id"] and not quiet:
                 notify(job["title"], out["summary"], job_id)
     except asyncio.CancelledError:
         _finish(job_id, "cancelled", stage="Cancelled")

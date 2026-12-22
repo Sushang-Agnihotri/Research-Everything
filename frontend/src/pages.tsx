@@ -19,10 +19,27 @@ function JobPage({ kind, title, intro, fields, submit }: JobPageProps) {
   return <Page title={title} intro={intro}><JobForm key={kind} kind={kind} fields={fields} submit={submit} /><History kind={kind} /></Page>
 }
 
-export const Research = () => <JobPage kind="research" title="AI research" submit="Start research"
-  intro="Describe what you need to know. The app plans searches, reads the pages, checks quotes against the sources and tells you what it could not find."
-  fields={[{ name: 'query', label: 'Research objective', type: 'textarea', placeholder: 'Benefits and limits of heat pumps in cold climates' }, limit('Sources to read'), since, region, site]} />
+const TEMPLATES: [string, string][] = [
+  ['Company profile', 'Company profile of [name]: what it does, products, locations, leadership and recent news'],
+  ['Market overview', 'Market overview of [industry] in [country]: main players, trends, regulations and risks'],
+  ['Product comparison', 'Compare [product A] and [product B]: features, pricing, limitations and user complaints'],
+  ['Competitor analysis', 'Competitors of [company or product]: what each offers, pricing and how they differ'],
+  ['Technical question', 'How does [technology] work, when should it be used, and what are the alternatives'],
+  ['Supplier search', 'Suppliers of [item] in [location]: who they are, what they publish about quality and contact details'],
+]
 
+export function Research() {
+  const [query, setQuery] = useState('')
+  return (
+    <Page title="AI research" intro="Describe what you need to know. The app plans searches, reads the pages, checks quotes against the sources and tells you what it could not find.">
+      <div className="flex flex-wrap items-center gap-2"><span className="muted">Start from a template and replace the parts in [brackets]</span>
+        {TEMPLATES.map(([name, text]) => <button key={name} type="button" className="btn" onClick={() => setQuery(text)}>{name}</button>)}</div>
+      <JobForm key={query} kind="research" submit="Start research" initial={{ query }}
+        fields={[{ name: 'query', label: 'Research objective', type: 'textarea', placeholder: 'Benefits and limits of heat pumps in cold climates' }, limit('Sources to read'), since, region, site]} />
+      <History kind="research" />
+    </Page>
+  )
+}
 export const Company = () => <Page title="Company intelligence" intro="Find companies and collect only what they publish: website, contacts, address and registration numbers.">
   <JobForm kind="company" submit="Find companies" fields={[
     { name: 'query', label: 'Industry, product or company', placeholder: 'solar panel manufacturers', wide: true },

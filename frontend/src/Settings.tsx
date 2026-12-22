@@ -10,6 +10,7 @@ export default function Settings() {
   const [models, setModels] = useState<string[]>([])
   const [msg, setMsg] = useState('')
   const [test, setTest] = useState('')
+  const log = useData<any[]>('/audit')
   useEffect(() => { if (data) { setS(data.settings); setHave(data.secrets) } }, [data])
   if (!s) return <Page title="Settings"><Err msg={error} /></Page>
   const put = (k: string, v: unknown) => setS({ ...s, [k]: v })
@@ -69,6 +70,11 @@ export default function Settings() {
         </section>
         <div className="flex items-center gap-3"><button className="btn btn-primary">Save settings</button><span role="status">{msg}</span></div>
       </form>
+      <details className="sheet p-5"><summary className="cursor-pointer text-xl font-semibold">Activity log</summary>
+        <p className="muted mt-2">Kept on this computer: runs, uploads, deletions and key changes.</p>
+        <ul className="mt-2 max-h-72 overflow-auto text-xs">{log.data?.map((a, i) => <li key={i}>{new Date(a.ts * 1000).toLocaleString()} <strong>{a.action}</strong> {a.detail}</li>)}</ul>
+        {log.data && !log.data.length && <p className="muted">Nothing recorded yet.</p>}
+      </details>
     </Page>
   )
 }

@@ -8,17 +8,20 @@ export default function DataTable({ table }: { table: Table }) {
   const [filter, setFilter] = useState('')
   const [sort, setSort] = useState<{ col: string; dir: 1 | -1 } | null>(null)
   const [onlyGaps, setOnlyGaps] = useState(false)
+  const [onlyNew, setOnlyNew] = useState(false)
+  const fresh = table.rows.filter((r) => r._new).length
   const gap = (r: any) => table.columns.some((c) => show(r[c]) === '')
   const rows = useMemo(() => {
-    let out = table.rows.filter((r) => (!filter || table.columns.some((c) => show(r[c]).toLowerCase().includes(filter.toLowerCase()))) && (!onlyGaps || gap(r)))
+    let out = table.rows.filter((r) => (!filter || table.columns.some((c) => show(r[c]).toLowerCase().includes(filter.toLowerCase()))) && (!onlyGaps || gap(r)) && (!onlyNew || r._new))
     if (sort) out = [...out].sort((a, b) => sort.dir * show(a[sort.col]).localeCompare(show(b[sort.col]), undefined, { numeric: true }))
     return out
-  }, [table, filter, sort, onlyGaps])
+  }, [table, filter, sort, onlyGaps, onlyNew])
   const gaps = table.rows.filter(gap).length
   return (
     <section className="sheet">
       <div className="flex flex-wrap items-center gap-3 p-3">
         <h3 className="mr-auto text-lg font-semibold">{table.name} <span className="muted text-sm">{rows.length} of {table.rows.length}</span></h3>
+        {fresh > 0 && <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={onlyNew} onChange={(e) => setOnlyNew(e.target.checked)} />{fresh} new</label>}
         {gaps > 0 && <label className="flex items-center gap-1.5 text-xs"><input type="checkbox" checked={onlyGaps} onChange={(e) => setOnlyGaps(e.target.checked)} />{gaps} rows with missing values</label>}
         <input className="field !w-48" placeholder="Filter rows" aria-label={`Filter ${table.name}`} value={filter} onChange={(e) => setFilter(e.target.value)} />
       </div>
@@ -37,6 +40,8 @@ export default function DataTable({ table }: { table: Table }) {
                 })}
                 <td className="text-xs">
                   {safeHref(r._source) && <a href={r._source} target="_blank" rel="noopener noreferrer">open</a>}
+                  {r._new && <div className="font-semibold" style={{ color: 'var(--teal)' }}>new</div>}
+                  {r._invalid?.length > 0 && <div style={{ color: 'var(--bad)' }}>check: {r._invalid.join(', ')}</div>}
                   {r._duplicate_of && <div style={{ color: 'var(--bad)' }}>duplicate</div>}
                   {r._duplicates > 0 && <div className="muted">{r._duplicates} merged</div>}
                   {r._note && <div className="muted">{r._note}</div>}

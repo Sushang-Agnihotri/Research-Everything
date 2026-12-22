@@ -531,3 +531,27 @@ def test_findings_skip_sales_talk_and_keep_exact_evidence():
             "Heat pumps keep working in cold weather although their efficiency falls as temperature drops [4].")
     found = verify.extractive_findings("heat pumps cold weather", [{"url": "https://a.test/x", "text": text}])
     assert len(found) == 1 and "[4]" not in found[0]["text"] and "[4]" in found[0]["evidence"][0]["quote"]
+
+
+def test_scheduled_runs_flag_new_rows(client, monkeypatch):
+    names = ["one"]
+
+    async def fake_search(queries, **kw):
+        return [{"title": n, "url": f"https://github.com/o/{n}"} for n in names]
+
+    monkeypatch.setattr(search, "search", fake_search)
+    sid = client.post("/api/schedules", json={"name": "repos", "kind": "github", "params": {"query": "x"}}, headers=H).json()["id"]
+    run = lambda: wait(client, client.post(f"/api/schedules/{sid}/run", headers=H).json()["id"])["result"]
+    notes = lambda: len([n for n in client.get("/api/notifications").json() if n["title"] == "repos"])
+    assert "new since" not in run()["summary"] and notes() == 1
+    assert run()["summary"].startswith("0 new") and notes() == 1  # nothing new: stay quiet
+    names.append("two")
+    third = run()
+    assert third["summary"].startswith("1 new") and notes() == 2
+    assert [r.get("_new", False) for r in third["tables"][0]["rows"]] == [False, True]
+
+
+def test_extracted_values_are_checked():
+    assert not extract.invalid("email", "a@b.io; c@d.org") and extract.invalid("Email", "call us")
+    assert extract.invalid("phone", "12") and not extract.invalid("phone", "+1 (555) 010-2000")
+    assert extract.invalid("price", "ask us") and not extract.invalid("notes", "anything")

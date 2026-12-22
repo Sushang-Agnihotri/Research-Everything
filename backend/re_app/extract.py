@@ -22,6 +22,24 @@ def gstin_checksum_ok(gstin: str) -> bool:
     return chars[(36 - total % 36) % 36] == gstin[14]
 
 
+def invalid(name: str, value: str) -> bool:
+    """True when a value does not look like what its column name promises."""
+    if not value:
+        return False
+    key, parts = name.lower(), [p.strip() for p in value.split(";")]
+    if "email" in key:
+        return not all(EMAIL.fullmatch(p) for p in parts)
+    if "phone" in key or "mobile" in key:
+        return not all(8 <= len(re.sub(r"\D", "", p)) <= 15 for p in parts)
+    if "website" in key or key == "url":
+        return not all(re.match(r"https?://[^\s/]+\.[^\s/]+|https?://\d", p) for p in parts)
+    if "price" in key or "year" in key:
+        return not any(c.isdigit() for c in value)
+    if "gstin" in key:
+        return not all(GSTIN.fullmatch(p) and gstin_checksum_ok(p) for p in parts)
+    return False
+
+
 def contacts(page: dict) -> dict:
     text = page.get("full_text") or page.get("text", "")
     links = page.get("contacts", [])

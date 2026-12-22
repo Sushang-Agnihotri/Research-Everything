@@ -41,7 +41,7 @@ Download the ZIP from the green **Code** button on GitHub, or `git clone` this r
 | Product research | Prices with source and date seen |
 | Academic and GitHub | OpenAlex, Crossref, arXiv, Semantic Scholar, GitHub; bibliography |
 | Documents | PDF, DOCX, XLSX, PPTX, CSV, TXT, images; ask, summarize, compare, with page references |
-| Scheduling | Daily, weekly, monthly or every N minutes; page and price change alerts |
+| Scheduling | Daily, weekly, monthly or every N minutes; new results flagged; page and price change alerts |
 | Exports | PDF, DOCX, XLSX, CSV, Markdown, HTML, JSON |
 
 ## Providers
