@@ -14,5 +14,5 @@ openpyxl>=3.1
 python-pptx>=1.0
 reportlab>=4
 rapidfuzz>=3
-cryptography>=43
+cryptography>=51.0.1
 pillow>=10
