@@ -496,3 +496,12 @@ def test_label_extraction_is_fast_on_hostile_text():
     assert time.time() - started < 2
     page = {"full_text": "Turnover:  5 crore", "url": "https://a.test"}
     assert extract.heuristic_field("turnover", page, {}) == "5 crore"
+
+
+def test_markdown_escape_cannot_be_undone():
+    out = reports._md("\\[a\\](javascript:1)\r\n# x ![i](u)")
+    assert "\r" not in out and "\n" not in out
+    # every bracket is preceded by an odd number of backslashes, i.e. it stays literal
+    for i, c in enumerate(out):
+        if c in "[]":
+            assert (i - len(out[:i].rstrip("\\"))) % 2 == 1, out

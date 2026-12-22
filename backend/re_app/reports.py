@@ -68,8 +68,8 @@ def blocks(title, r):
 
 def _md(v: str) -> str:
     """Scraped text must stay text: no raw HTML, links, code or table breaks."""
-    v = v.replace("&", "&amp;").replace("<", "&lt;").replace("\n", " ")
-    return re.sub(r"([\[\]`|])", r"\\\1", v)
+    v = re.sub(r"[\r\n\v\f\x1c-\x1e\x85\u2028\u2029]+", " ", v.replace("&", "&amp;").replace("<", "&lt;"))
+    return re.sub(r"([\\\[\]`|!])", r"\\\1", v)  # backslash in the same pass, so it cannot undo an escape
 
 
 def to_md(title, r):
