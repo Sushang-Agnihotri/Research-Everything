@@ -1,0 +1,18 @@
+services:
+  research-everything:
+    build: .
+    ports:
+      - "127.0.0.1:8790:8790"   # this computer only
+    volumes:
+      - re-data:/app/data
+    environment:
+      APP_PASSWORD: ${APP_PASSWORD:-}
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1}  # set to your reverse proxy, never *
+      # safe to disable only because the port above is bound to 127.0.0.1
+      RE_REQUIRE_PASSWORD: "0"
+      # To use Ollama on the host, set its address in Settings to http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+volumes:
+  re-data:

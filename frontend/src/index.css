@@ -1,0 +1,36 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-serif: "Source Serif 4 Variable", Georgia, serif;
+}
+
+:root {
+  --paper: #f6f7f5; --sheet: #ffffff; --ink: #17211f; --muted: #5b6864; --line: #dbe1de;
+  --teal: #0f6b5f; --teal-ink: #ffffff; --mark: #fbe58a; --bad: #a93a27; color-scheme: light;
+}
+.dark {
+  --paper: #121817; --sheet: #19211f; --ink: #e7edea; --muted: #93a39e; --line: #2c3835;
+  --teal: #4fc3ae; --teal-ink: #08201c; --mark: #5c4f10; --bad: #f08a76; color-scheme: dark;
+}
+body { background: var(--paper); color: var(--ink); font-family: var(--font-sans); font-size: 14px; }
+h1, h2, h3 { font-family: var(--font-serif); letter-spacing: -0.01em; }
+a { color: var(--teal); }
+:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+@layer components {
+  .sheet { background: var(--sheet); border: 1px solid var(--line); border-radius: 10px; }
+  .field { background: var(--sheet); border: 1px solid var(--line); border-radius: 7px; padding: 8px 11px; width: 100%; color: var(--ink); }
+  .btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--sheet); border-radius: 7px; padding: 7px 13px; font-weight: 550; cursor: pointer; white-space: nowrap; }
+  .btn:hover { border-color: var(--teal); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .btn-primary { background: var(--teal); border-color: var(--teal); color: var(--teal-ink); }
+  .muted { color: var(--muted); }
+  .lbl { display: flex; flex-direction: column; gap: 4px; font-weight: 550; }
+  mark { background: var(--mark); color: inherit; padding: 1px 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  table.data { border-collapse: collapse; width: 100%; font-size: 13px; }
+  table.data th { text-align: left; position: sticky; top: 0; background: var(--sheet); border-bottom: 2px solid var(--teal); padding: 8px; cursor: pointer; white-space: nowrap; }
+  table.data td { border-bottom: 1px solid var(--line); padding: 7px 8px; vertical-align: top; min-width: 120px; max-width: 320px; overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
