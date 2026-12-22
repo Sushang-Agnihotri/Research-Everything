@@ -20,3 +20,56 @@ jobs:
       - run: python -m pytest -q
       - run: npm ci && npm run build
         working-directory: frontend
+
+  # the real install scripts on clean machines
+  install-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install, start, check, stop
+        shell: pwsh
+        run: |
+          ./install.bat --quiet; if ($LASTEXITCODE) { exit 1 }
+          ./start.bat --no-browser; if ($LASTEXITCODE) { exit 1 }
+          (Invoke-RestMethod http://127.0.0.1:8790/api/health).app
+          if ((Invoke-WebRequest http://127.0.0.1:8790/).Content -notmatch "Research Everything") { exit 1 }
+          ./stop.bat
+          Start-Sleep 2
+          try { Invoke-RestMethod http://127.0.0.1:8790/api/health -TimeoutSec 3; exit 1 } catch { "stopped" }
+
+  install-unix:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          ./install.sh
+          ./start.sh --no-browser
+          curl -fsS http://127.0.0.1:8790/api/health
+          curl -fsS http://127.0.0.1:8790/ | grep "Research Everything"
+          ./stop.sh
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up -d --build
+      - run: |
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8790/api/health && break; sleep 2; done
+          curl -fsS http://127.0.0.1:8790/api/dashboard
+          curl -fsS http://127.0.0.1:8790/ | grep "Research Everything"
+          docker compose logs

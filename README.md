@@ -24,7 +24,9 @@ Download the ZIP from the green **Code** button on GitHub, or `git clone` this r
 
 `stop.bat`, `update.bat` and `uninstall.bat` do what they say.
 
-**Docker:** `docker compose up -d --build`, then open http://localhost:8790. (The compose file has not yet been build-tested; see TEST_REPORT.md.)
+**Linux / macOS:** install Python 3.11+ and Node.js 20+, then `./install.sh` and `./start.sh`.
+
+**Docker:** `docker compose up -d --build`, then open http://localhost:8790.
 
 ## What it does
 | Area | What you get |

@@ -50,7 +50,7 @@ def start(port, open_browser):
         flags = subprocess.CREATE_NO_WINDOW | subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
         proc = subprocess.Popen([sys.executable, "-m", "uvicorn", "re_app.main:app", "--app-dir", str(ROOT / "backend"),
                                  "--host", "127.0.0.1", "--port", str(port)], stdout=log, stderr=log, stdin=subprocess.DEVNULL,
-                                creationflags=flags)
+                                creationflags=flags, start_new_session=os.name != "nt")
         for _ in range(120):
             if health(port):
                 break
