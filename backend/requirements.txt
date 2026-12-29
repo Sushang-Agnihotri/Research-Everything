@@ -15,4 +15,4 @@ python-pptx>=1.0
 reportlab>=4
 rapidfuzz>=3
 cryptography>=51.0.1
-pillow>=10
+pillow>=13.0.0
